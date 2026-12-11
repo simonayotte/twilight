@@ -2,6 +2,10 @@
 
 Calm, blue-grey themes for terminals and editors, in four variants:
 
+![Twilight](assets/twilight.png)
+
+![Twilight Paper](assets/twilight-paper.png)
+
 | Variant | Appearance | Background |
 |---|---|---|
 | Twilight Night | dark, deeper | `#131624` |
