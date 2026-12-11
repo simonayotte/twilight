@@ -3,6 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "build": "node scripts/build.ts",
+    "test": "node --test",
+    "check": "node scripts/build.ts && git diff --exit-code themes && node --test"
+  },
+  "engines": {
+    "node": ">=23.6"
   }
 }

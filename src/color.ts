@@ -65,3 +65,21 @@ export const oklch = (l: number, c: number, h: number): Hex => {
   });
   return `#${rgb.join("")}`;
 };
+
+export const lch = (hex: Hex): Rgb => {
+  const [l, a, b] = oklab(hex);
+  return [l, Math.hypot(a, b), ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360];
+};
+
+// Same hue and chroma, lightness moved by dl.
+export const shift = (hex: Hex, dl: number): Hex => {
+  const [l, c, h] = lch(hex);
+  return oklch(l + dl, c, h);
+};
+
+// Blend in OKLab, t = 0 → a, t = 1 → b.
+export const mix = (a: Hex, b: Hex, t: number): Hex => {
+  const [x, y] = [oklab(a), oklab(b)];
+  const [l, A, B] = x.map((v, i) => v + (y[i] - v) * t);
+  return oklch(l, Math.hypot(A, B), ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360);
+};
