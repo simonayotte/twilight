@@ -1,24 +1,23 @@
-# Twilight, from Casper's built-in Casper Dark
-# Import into Rex with: rex do client.theme.import path="$HOME/.config/rex/themes/Twilight"
-palette = 0=#414868
-palette = 1=#f0879a
-palette = 2=#6eb4bf
-palette = 3=#f0ac8b
-palette = 4=#7aa2f7
-palette = 5=#ca9ee6
-palette = 6=#8caaee
-palette = 7=#8089b3
-palette = 8=#414868
-palette = 9=#f0879a
-palette = 10=#6eb4bf
-palette = 11=#f0ac8b
-palette = 12=#7aa2f7
-palette = 13=#ca9ee6
-palette = 14=#8caaee
-palette = 15=#a9b1d6
+# Twilight
+palette = 0=#3a405d
+palette = 1=#ea798d
+palette = 2=#70b5b9
+palette = 3=#f2a866
+palette = 4=#70a0f8
+palette = 5=#ebacfe
+palette = 6=#92c6f9
+palette = 7=#8b93b8
+palette = 8=#6f789e
+palette = 9=#ff8ca0
+palette = 10=#83c9cc
+palette = 11=#ffbf87
+palette = 12=#8bb4fe
+palette = 13=#f2caff
+palette = 14=#b2d9ff
+palette = 15=#c8cfef
 background = #1f2335
-foreground = #a9b1d6
-cursor-color = #c0caf5
+foreground = #c8cfef
+cursor-color = #c8cfef
 cursor-text = #1f2335
-selection-background = #292e42
-selection-foreground = #a9b1d6
+selection-background = #343e5d
+selection-foreground = #c8cfef

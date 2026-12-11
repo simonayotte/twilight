@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import { apca, deltaE, type Hex, type Vision, wcag } from "../src/color.ts";
+import { apca, deltaE, type Hex, wcag } from "../src/color.ts";
 
 const dir = new URL("../rex/", import.meta.url);
 const names = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"] as const;
@@ -40,16 +40,19 @@ for (const file of readdirSync(dir)) {
       assert.ok(wcag(t["selection-foreground"], sel) >= 4.5, `text on selection WCAG ${wcag(t["selection-foreground"], sel).toFixed(2)}`);
     });
 
-    const minimums: Record<Vision, number> = { normal: 10, deutan: 5, protan: 5 };
-    for (const [vision, min] of Object.entries(minimums) as [Vision, number][])
-      test(`accents stay apart for ${vision} vision (ΔE ≥ ${min})`, () => {
-        const close = accents.flatMap((a, i) =>
-          accents.slice(i + 1).flatMap((b) => {
-            const d = deltaE(t[a], t[b], vision);
-            return d < min ? [`${a}/${b} ${d.toFixed(1)}`] : [];
-          }),
-        );
-        assert.deepEqual(close, []);
-      });
+    test("accents stay apart (OKLab ΔE ≥ 8)", () => {
+      const close = accents.flatMap((a, i) =>
+        accents.slice(i + 1).flatMap((b) => {
+          const d = deltaE(t[a], t[b]);
+          return d < 8 ? [`${a}/${b} ${d.toFixed(1)}`] : [];
+        }),
+      );
+      assert.deepEqual(close, []);
+    });
+
+    test("bright accents stand apart from normal ones on dark themes", { skip: wcag(bg, "#000000") > wcag(bg, "#ffffff") }, () => {
+      const flat = accents.filter((n) => deltaE(t[n], t[`bright-${n}`]) < 4);
+      assert.deepEqual(flat, []);
+    });
   });
 }

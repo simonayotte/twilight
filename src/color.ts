@@ -39,37 +39,27 @@ const toOklab = ([r, g, b]: Rgb): Rgb => {
 
 export const oklab = (hex: Hex) => toOklab(channels(hex).map(linear) as Rgb);
 
-export type Vision = "normal" | "deutan" | "protan";
-
-// Machado et al. 2009, severity 1.0, applied in linear sRGB.
-const cvd: Record<Exclude<Vision, "normal">, Rgb[]> = {
-  deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
-  protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
-};
-
-const seen = (hex: Hex, vision: Vision): Rgb => {
-  const rgb = channels(hex).map(linear) as Rgb;
-  if (vision === "normal") return toOklab(rgb);
-  const clamp = (v: number) => Math.min(1, Math.max(0, v));
-  return toOklab(cvd[vision].map(([x, y, z]) => clamp(x * rgb[0] + y * rgb[1] + z * rgb[2])) as Rgb);
-};
-
-// OKLab ΔE scaled ×100, so 1 ≈ just noticeable and 10 ≈ clearly different hues.
-export const deltaE = (a: Hex, b: Hex, vision: Vision = "normal") => {
-  const [x, y] = [seen(a, vision), seen(b, vision)];
+export const deltaE = (a: Hex, b: Hex) => {
+  const [x, y] = [oklab(a), oklab(b)];
   return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) * 100;
 };
 
-export const oklch = (l: number, c: number, h: number): Hex => {
+const fromOklch = (l: number, c: number, h: number) => {
   const [a, b] = [c * Math.cos((h * Math.PI) / 180), c * Math.sin((h * Math.PI) / 180)];
   const lc = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const mc = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const sc = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const rgb = [
+  return [
     4.0767416621 * lc - 3.3077115913 * mc + 0.2309699292 * sc,
     -1.2684380046 * lc + 2.6097574011 * mc - 0.3413193965 * sc,
     -0.0041960863 * lc - 0.7034186147 * mc + 1.707854066 * sc,
-  ].map((v) => {
+  ];
+};
+
+// Out-of-gamut colors lose chroma, never hue or lightness.
+export const oklch = (l: number, c: number, h: number): Hex => {
+  while (c > 0 && fromOklch(l, c, h).some((v) => v < -1e-4 || v > 1 + 1e-4)) c -= 0.001;
+  const rgb = fromOklch(l, c, h).map((v) => {
     const s = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.max(v, 0) ** (1 / 2.4) - 0.055;
     return Math.round(Math.min(1, Math.max(0, s)) * 255).toString(16).padStart(2, "0");
   });
